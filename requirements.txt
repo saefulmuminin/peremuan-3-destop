@@ -1,0 +1,15 @@
+# SISTEM ABSENSI Requirements
+# All packages are built-in with Python 3.7+
+
+# No external dependencies required!
+# Built-in packages used:
+# - tkinter (GUI)
+# - sqlite3 (Database)
+# - datetime (Date/Time handling)
+
+# If you want to add features later, consider:
+# - pillow (for image handling in GUI)
+# - reportlab (for PDF generation)
+# - openpyxl (for Excel export)
+# - flask (for web version)
+# - sqlalchemy (for ORM)
