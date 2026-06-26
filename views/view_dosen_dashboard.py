@@ -80,7 +80,7 @@ class DosenDashboard:
         # Subtitle
         subtitle_label = tk.Label(
             header_content,
-            text=f"ID: {self.user['id']} • Kelola Absensi Mahasiswa",
+            text=f"NIB: {self.user['nib'] or self.user['username']} (ID: {self.user['id']}) • Kelola Absensi Mahasiswa",
             font=(Theme.FONT_FAMILY, Theme.FONT_SIZE_SMALL),
             bg=Theme.PRIMARY,
             fg=Theme.TEXT_TERTIARY
@@ -155,7 +155,7 @@ class DosenDashboard:
         tree_frame = tk.Frame(parent, bg=Theme.SURFACE)
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=Theme.PADDING_LG, pady=Theme.PADDING_LG)
         
-        columns = ('No', 'Nama', 'Username', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan')
+        columns = ('No', 'Nama', 'NIM', 'Status', 'Jam Masuk', 'Jam Pulang', 'Keterangan')
         self.tree_today = ttk.Treeview(
             tree_frame,
             columns=columns,
@@ -166,7 +166,7 @@ class DosenDashboard:
         # Define headings
         self.tree_today.heading('No', text='No')
         self.tree_today.heading('Nama', text='Nama')
-        self.tree_today.heading('Username', text='Username')
+        self.tree_today.heading('NIM', text='NIM')
         self.tree_today.heading('Status', text='Status')
         self.tree_today.heading('Jam Masuk', text='Jam Masuk')
         self.tree_today.heading('Jam Pulang', text='Jam Pulang')
@@ -175,7 +175,7 @@ class DosenDashboard:
         # Define column widths
         self.tree_today.column('No', width=40)
         self.tree_today.column('Nama', width=130)
-        self.tree_today.column('Username', width=110)
+        self.tree_today.column('NIM', width=110)
         self.tree_today.column('Status', width=100)
         self.tree_today.column('Jam Masuk', width=120)
         self.tree_today.column('Jam Pulang', width=120)
@@ -261,7 +261,7 @@ class DosenDashboard:
         tree_frame = tk.Frame(parent, bg=Theme.SURFACE)
         tree_frame.pack(fill=tk.BOTH, expand=True, padx=Theme.PADDING_LG, pady=Theme.PADDING_LG)
         
-        columns = ('No', 'Nama', 'Username', 'Hadir', 'Izin', 'Sakit', 'Alpha')
+        columns = ('No', 'Nama', 'NIM', 'Hadir', 'Izin', 'Sakit', 'Alpha')
         self.tree_report = ttk.Treeview(
             tree_frame,
             columns=columns,
@@ -272,7 +272,7 @@ class DosenDashboard:
         # Define headings
         self.tree_report.heading('No', text='No')
         self.tree_report.heading('Nama', text='Nama')
-        self.tree_report.heading('Username', text='Username')
+        self.tree_report.heading('NIM', text='NIM')
         self.tree_report.heading('Hadir', text='✓ Hadir')
         self.tree_report.heading('Izin', text='ℹ Izin')
         self.tree_report.heading('Sakit', text='! Sakit')
@@ -281,7 +281,7 @@ class DosenDashboard:
         # Define column widths
         self.tree_report.column('No', width=40)
         self.tree_report.column('Nama', width=150)
-        self.tree_report.column('Username', width=120)
+        self.tree_report.column('NIM', width=120)
         self.tree_report.column('Hadir', width=80)
         self.tree_report.column('Izin', width=80)
         self.tree_report.column('Sakit', width=80)
@@ -320,7 +320,7 @@ class DosenDashboard:
                 values=(
                     no,
                     item['nama'],
-                    item['username'],
+                    item['nim'] or item['username'],
                     item['status'].upper(),
                     item['jam_masuk'],
                     item['jam_pulang'],
@@ -353,7 +353,7 @@ class DosenDashboard:
                 values=(
                     no,
                     item['nama'],
-                    item['username'],
+                    item['nim'] or item['username'],
                     hadir,
                     izin,
                     sakit,

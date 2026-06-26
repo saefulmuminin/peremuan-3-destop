@@ -108,7 +108,7 @@ class Absensi:
         conn = get_connection()
         cursor = conn.cursor()
         cursor.execute('''
-            SELECT u.id, u.nama, u.username,
+            SELECT u.id, u.nama, u.username, u.nim,
                    SUM(CASE WHEN a.status = 'hadir' THEN 1 ELSE 0 END) as hadir,
                    SUM(CASE WHEN a.status = 'izin' THEN 1 ELSE 0 END) as izin,
                    SUM(CASE WHEN a.status = 'sakit' THEN 1 ELSE 0 END) as sakit,

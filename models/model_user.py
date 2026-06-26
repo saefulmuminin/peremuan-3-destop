@@ -28,6 +28,36 @@ class User:
         return dict(user) if user else None
     
     @staticmethod
+    def get_by_username(username):
+        """Get user by username"""
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM users WHERE username = ?', (username,))
+        user = cursor.fetchone()
+        conn.close()
+        return dict(user) if user else None
+    
+    @staticmethod
+    def get_by_nim(nim):
+        """Get user by NIM"""
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM users WHERE nim = ?', (nim,))
+        user = cursor.fetchone()
+        conn.close()
+        return dict(user) if user else None
+
+    @staticmethod
+    def get_by_nib(nib):
+        """Get user by NIB"""
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM users WHERE nib = ?', (nib,))
+        user = cursor.fetchone()
+        conn.close()
+        return dict(user) if user else None
+    
+    @staticmethod
     def get_all_mahasiswa():
         """Get all mahasiswa"""
         conn = get_connection()

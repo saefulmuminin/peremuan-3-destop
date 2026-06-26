@@ -1,4 +1,5 @@
 import tkinter as tk
+import time
 from tkinter import messagebox, ttk
 from datetime import datetime, date
 from controllers.controller_absensi import AbsensiController
@@ -80,7 +81,7 @@ class MahasiswaDashboard:
         # Subtitle
         subtitle_label = tk.Label(
             header_content,
-            text=f"ID: {self.user['id']} • Role: Mahasiswa",
+            text=f"NIM: {self.user['nim'] or self.user['username']} (ID: {self.user['id']}) • Role: Mahasiswa",
             font=(Theme.FONT_FAMILY, Theme.FONT_SIZE_SMALL),
             bg=Theme.PRIMARY,
             fg=Theme.TEXT_TERTIARY
@@ -119,52 +120,175 @@ class MahasiswaDashboard:
         actions_container = tk.Frame(content, bg=Theme.SURFACE)
         actions_container.pack(fill=tk.X, pady=Theme.PADDING_XL)
         
+        # Clock and Title header frame
+        header_form_frame = tk.Frame(actions_container, bg=Theme.SURFACE)
+        header_form_frame.pack(fill=tk.X, padx=Theme.PADDING_LG, pady=Theme.PADDING_MD)
+        
         actions_title = tk.Label(
-            actions_container,
-            text="Aksi Absensi",
+            header_form_frame,
+            text="Form Absensi Dinamis (Pertemuan 3)",
             font=(Theme.FONT_FAMILY, Theme.FONT_SIZE_LARGE, "bold"),
             bg=Theme.SURFACE,
-            fg=Theme.TEXT,
-            pady=Theme.PADDING_MD
+            fg=Theme.TEXT
         )
-        actions_title.pack(anchor=tk.W, padx=Theme.PADDING_LG)
+        actions_title.pack(side=tk.LEFT)
         
+        # Digital Jam Real-time
+        self.clock_label = tk.Label(
+            header_form_frame,
+            text="00:00:00",
+            font=(Theme.FONT_FAMILY, 14, "bold"),
+            bg=Theme.SURFACE,
+            fg=Theme.SECONDARY_LIGHT
+        )
+        self.clock_label.pack(side=tk.RIGHT)
+        self.update_jam() # Start real-time digital clock
+        
+        # Form fields container
+        form_frame = tk.Frame(actions_container, bg=Theme.SURFACE)
+        form_frame.pack(fill=tk.X, padx=Theme.PADDING_LG, pady=Theme.PADDING_SM)
+        
+        # Input Identitas (NIM / ID) - Row 1
+        row1 = tk.Frame(form_frame, bg=Theme.SURFACE)
+        row1.pack(fill=tk.X, pady=10)
+        
+        id_label = tk.Label(
+            row1,
+            text="Nomor Induk / ID",
+            font=(Theme.FONT_FAMILY, 12, "bold"),
+            bg=Theme.SURFACE,
+            fg=Theme.TEXT,
+            width=18,
+            anchor=tk.W
+        )
+        id_label.pack(side=tk.LEFT)
+        
+        self.id_entry = tk.Entry(
+            row1,
+            font=(Theme.FONT_FAMILY, 12),
+            bg=Theme.BACKGROUND,
+            fg=Theme.TEXT,
+            relief=tk.FLAT,
+            insertbackground=Theme.PRIMARY,
+            highlightthickness=1,
+            highlightbackground=Theme.BORDER,
+            highlightcolor=Theme.PRIMARY
+        )
+        self.id_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=6)
+        self.id_entry.insert(0, self.user['nim'] or self.user['username'])
+        
+        # Status Kehadiran option - Row 2
+        row2 = tk.Frame(form_frame, bg=Theme.SURFACE)
+        row2.pack(fill=tk.X, pady=10)
+        
+        status_label = tk.Label(
+            row2,
+            text="Status Kehadiran",
+            font=(Theme.FONT_FAMILY, 12, "bold"),
+            bg=Theme.SURFACE,
+            fg=Theme.TEXT,
+            width=18,
+            anchor=tk.W
+        )
+        status_label.pack(side=tk.LEFT)
+        
+        self.status_var = tk.StringVar(value="Hadir")
+        
+        # ttk.Combobox (Dropdown)
+        self.status_combo = ttk.Combobox(
+            row2,
+            textvariable=self.status_var,
+            values=["Hadir", "Izin", "Sakit"],
+            state="readonly",
+            font=(Theme.FONT_FAMILY, 12),
+            width=12
+        )
+        self.status_combo.pack(side=tk.LEFT, padx=(0, 20))
+        
+        # tk.Radiobuttons for all status visible options
+        radio_frame = tk.Frame(row2, bg=Theme.SURFACE)
+        radio_frame.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        
+        for option in ["Hadir", "Izin", "Sakit"]:
+            r_btn = tk.Radiobutton(
+                radio_frame,
+                text=option,
+                variable=self.status_var,
+                value=option,
+                bg=Theme.SURFACE,
+                fg=Theme.TEXT,
+                font=(Theme.FONT_FAMILY, 11),
+                activebackground=Theme.SURFACE,
+                activeforeground=Theme.PRIMARY,
+                selectcolor=Theme.SURFACE
+            )
+            r_btn.pack(side=tk.LEFT, padx=10)
+            
+        # Optional: Notes / Keterangan - Row 3
+        row3 = tk.Frame(form_frame, bg=Theme.SURFACE)
+        row3.pack(fill=tk.X, pady=10)
+        
+        ket_label = tk.Label(
+            row3,
+            text="Keterangan",
+            font=(Theme.FONT_FAMILY, 12, "bold"),
+            bg=Theme.SURFACE,
+            fg=Theme.TEXT,
+            width=18,
+            anchor=tk.W
+        )
+        ket_label.pack(side=tk.LEFT)
+        
+        self.ket_entry = tk.Entry(
+            row3,
+            font=(Theme.FONT_FAMILY, 12),
+            bg=Theme.BACKGROUND,
+            fg=Theme.TEXT,
+            relief=tk.FLAT,
+            insertbackground=Theme.PRIMARY,
+            highlightthickness=1,
+            highlightbackground=Theme.BORDER,
+            highlightcolor=Theme.PRIMARY
+        )
+        self.ket_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=6)
+        
+        # Actions Buttons - Cyan for KIRIM KEHADIRAN
         buttons_frame = tk.Frame(actions_container, bg=Theme.SURFACE)
-        buttons_frame.pack(fill=tk.X, padx=Theme.PADDING_LG, pady=Theme.PADDING_LG)
+        buttons_frame.pack(fill=tk.X, padx=Theme.PADDING_LG, pady=(Theme.PADDING_MD, Theme.PADDING_LG))
         
-        # Absen masuk button
-        absen_masuk_btn = tk.Button(
+        kirim_masuk_btn = tk.Button(
             buttons_frame,
-            text="✓ ABSEN MASUK",
-            command=self.absen_masuk,
-            font=(Theme.FONT_FAMILY, Theme.FONT_SIZE_MEDIUM, "bold"),
-            bg=Theme.SUCCESS_LIGHT,
-            fg=Theme.SURFACE,
+            text="KIRIM KEHADIRAN",
+            command=self.kirim_kehadiran,
+            font=(Theme.FONT_FAMILY, 12, "bold"),
+            bg="#06b6d4",
+            fg="white",
             relief=tk.FLAT,
             cursor="hand2",
-            activebackground=Theme.SUCCESS,
+            activebackground="#0891b2",
+            activeforeground="white",
             bd=0,
             padx=Theme.PADDING_XL,
             pady=Theme.PADDING_MD
         )
-        absen_masuk_btn.pack(side=tk.LEFT, padx=Theme.PADDING_MD)
+        kirim_masuk_btn.pack(side=tk.LEFT, padx=(0, Theme.PADDING_MD), fill=tk.X, expand=True)
         
-        # Absen pulang button
-        absen_pulang_btn = tk.Button(
+        kirim_pulang_btn = tk.Button(
             buttons_frame,
-            text="✗ ABSEN PULANG",
+            text="KIRIM PULANG",
             command=self.absen_pulang,
-            font=(Theme.FONT_FAMILY, Theme.FONT_SIZE_MEDIUM, "bold"),
+            font=(Theme.FONT_FAMILY, 12, "bold"),
             bg=Theme.WARNING,
             fg=Theme.SURFACE,
             relief=tk.FLAT,
             cursor="hand2",
             activebackground="#c2410c",
+            activeforeground="white",
             bd=0,
             padx=Theme.PADDING_XL,
             pady=Theme.PADDING_MD
         )
-        absen_pulang_btn.pack(side=tk.LEFT)
+        kirim_pulang_btn.pack(side=tk.LEFT, fill=tk.X, expand=True)
         
         # History section
         history_title = tk.Label(
@@ -212,19 +336,74 @@ class MahasiswaDashboard:
         self.load_history()
         self.update_status()
     
-    def absen_masuk(self):
-        """Absen masuk"""
-        result = AbsensiController.absen_masuk(self.user['id'])
+    def update_jam(self):
+        """Update jam digital real-time"""
+        waktu_sekarang = time.strftime("%H:%M:%S")
+        self.clock_label.config(text=waktu_sekarang)
+        self.clock_label.after(1000, self.update_jam)
+        
+    def kirim_kehadiran(self):
+        """Kirim kehadiran (Absen Masuk)"""
+        username = self.id_entry.get().strip()
+        status_selected = self.status_var.get().strip()
+        keterangan = self.ket_entry.get().strip()
+        
+        if not username:
+            messagebox.showwarning("Validasi", "Nomor Induk / ID tidak boleh kosong!")
+            return
+            
+        from models.model_user import User
+        found_user = None
+        if username.isdigit():
+            found_user = User.get_by_id(int(username))
+        if not found_user:
+            found_user = User.get_by_username(username)
+        if not found_user:
+            found_user = User.get_by_nim(username)
+            
+        if not found_user:
+            messagebox.showerror("Gagal", f"User dengan ID/NIM '{username}' tidak ditemukan!")
+            return
+            
+        if found_user['role'] != 'mahasiswa':
+            messagebox.showwarning("Akses Ditolak", "Hanya mahasiswa yang dapat mengirim kehadiran.")
+            return
+            
+        result = AbsensiController.absen_masuk(
+            user_id=found_user['id'],
+            status=status_selected,
+            keterangan=keterangan
+        )
+        
         if result['success']:
             messagebox.showinfo("✓ Sukses", result['message'])
             self.update_status()
             self.load_history()
+            self.ket_entry.delete(0, tk.END)
         else:
             messagebox.showwarning("ⓘ Info", result['message'])
-    
+            
     def absen_pulang(self):
         """Absen pulang"""
-        result = AbsensiController.absen_pulang(self.user['id'])
+        username = self.id_entry.get().strip()
+        if not username:
+            messagebox.showwarning("Validasi", "Nomor Induk / ID tidak boleh kosong!")
+            return
+            
+        from models.model_user import User
+        found_user = None
+        if username.isdigit():
+            found_user = User.get_by_id(int(username))
+        if not found_user:
+            found_user = User.get_by_username(username)
+        if not found_user:
+            found_user = User.get_by_nim(username)
+            
+        if not found_user:
+            messagebox.showerror("Gagal", f"User dengan ID/NIM '{username}' tidak ditemukan!")
+            return
+            
+        result = AbsensiController.absen_pulang(found_user['id'])
         if result['success']:
             messagebox.showinfo("✓ Sukses", result['message'])
             self.update_status()

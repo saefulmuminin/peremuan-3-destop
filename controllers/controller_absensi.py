@@ -6,7 +6,7 @@ class AbsensiController:
     """Controller untuk Absensi"""
     
     @staticmethod
-    def absen_masuk(user_id, tanggal=None, keterangan=''):
+    def absen_masuk(user_id, tanggal=None, status='hadir', keterangan=''):
         """Absen masuk"""
         if tanggal is None:
             tanggal = str(date.today())
@@ -26,7 +26,7 @@ class AbsensiController:
             user_id=user_id,
             tanggal=tanggal,
             jam_masuk=jam_masuk,
-            status='hadir',
+            status=status.lower(),
             keterangan=keterangan
         )
         
@@ -100,6 +100,7 @@ class AbsensiController:
                 'user_id': m['id'],
                 'nama': m['nama'],
                 'username': m['username'],
+                'nim': m['nim'],
                 'status': status_absensi['status'] if status_absensi else 'belum absen',
                 'jam_masuk': status_absensi['jam_masuk'] if status_absensi else '-',
                 'jam_pulang': status_absensi['jam_pulang'] if status_absensi else '-',

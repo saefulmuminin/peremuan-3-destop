@@ -1,5 +1,5 @@
 import tkinter as tk
-from database import init_database, insert_default_data
+from models import init_database, insert_default_data
 from views.view_login import LoginView
 from views.view_mahasiswa_dashboard import MahasiswaDashboard
 from views.view_dosen_dashboard import DosenDashboard
